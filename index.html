@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>나윤이 키우기</title>
+  <style>
+    :root {
+      --bg-a: #fff7fb;
+      --bg-b: #ffeaf4;
+      --card: rgba(255,255,255,0.92);
+      --line: rgba(255,255,255,0.75);
+      --shadow: 0 10px 30px rgba(85, 52, 71, 0.16);
+      --pink: #ff69b4;
+      --pink-2: #ff4da2;
+      --yellow: #ffd84d;
+      --gold: #f0bf45;
+      --orange: #ffb649;
+      --orange-2: #ff9a2f;
+      --red: #ff4040;
+      --text: #634b59;
+      --safe-top: max(16px, env(safe-area-inset-top));
+      --safe-right: max(16px, env(safe-area-inset-right));
+      --safe-bottom: max(16px, env(safe-area-inset-bottom));
+      --safe-left: max(16px, env(safe-area-inset-left));
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: inherit;
+      background: radial-gradient(circle at top, var(--bg-a), var(--bg-b));
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100svh;
+    }
+
+    .hidden { display: none !important; }
+
+    .screen {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .panel, .glass {
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .panel {
+      width: min(92vw, 460px);
+      border-radius: 28px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    .panel h1 { margin-bottom: 10px; }
+    .panel p { line-height: 1.5; margin-bottom: 18px; }
+
+    .entry {
+      display: grid;
+      gap: 12px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 2px solid #ffd2e6;
+      background: #fff;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 4px rgba(255,105,180,0.14);
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+      box-shadow: 0 8px 18px rgba(255,105,180,0.18);
+      min-height: 52px;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .6; cursor: default; transform: none; }
+
+    .primary { background: linear-gradient(135deg, var(--pink), var(--pink-2)); color: #fff; }
+    .feed { background: linear-gradient(135deg, #ffd36a, var(--orange)); color: #fff; }
+    .discipline { background: linear-gradient(135deg, #ff8d8d, var(--red)); color: #fff; }
+    .secondary { background: #fff; color: var(--text); }
+
+    .app {
+      min-height: 100svh;
+      padding: var(--safe-top) var(--safe-right) calc(90px + var(--safe-bottom)) var(--safe-left);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+      z-index: 3;
+    }
+
+    .identity, .coins {
+      border-radius: 22px;
+      padding: 12px 16px;
+    }
+
+    .nickname-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .nickname {
+      color: var(--yellow);
+      font-size: clamp(18px, 3vw, 22px);
+      font-weight: 900;
+      text-shadow: 0 1px 0 rgba(0,0,0,.12);
+      overflow-wrap: anywhere;
+    }
+
+    .title-tag {
+      color: var(--gold);
+      font-size: clamp(14px, 2.3vw, 17px);
+      font-weight: 900;
+      text-shadow: 0 1px 0 rgba(0,0,0,.12);
+      overflow-wrap: anywhere;
+    }
+
+    .coins {
+      white-space: nowrap;
+      font-weight: 900;
+      align-self: start;
+    }
+
+    .stage {
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      position: relative;
+      padding: 8px 0;
+    }
+
+    .photo-shell {
+      width: min(88vw, 430px);
+      max-width: 100%;
+      aspect-ratio: 4 / 5;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      border-radius: 30px;
+    }
+
+    .photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 26px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.18);
+      user-select: none;
+      -webkit-user-drag: none;
+      transform-origin: center center;
+      transition: transform .22s ease;
+      display: block;
+      background: #fff;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(140px, 220px));
+      justify-content: center;
+      gap: 12px;
+      z-index: 3;
+    }
+
+    .number-banner {
+      margin-top: 10px;
+      text-align: center;
+      font-weight: 900;
+      color: #7b5a6d;
+      min-height: 24px;
+      letter-spacing: 0.5px;
+      z-index: 3;
+      position: relative;
+    }
+
+    .number-banner.visible {
+      color: #6f5ae6;
+    }
+
+    .bg-deco {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0.16;
+      z-index: 0;
+      filter: blur(0.2px);
+      user-select: none;
+    }
+
+    .bg-deco.one { left: 4%; top: 14%; font-size: clamp(26px, 4vw, 56px); transform: rotate(-12deg); }
+    .bg-deco.two { right: 6%; top: 20%; font-size: clamp(24px, 3.8vw, 50px); transform: rotate(10deg); }
+    .bg-deco.three { left: 8%; bottom: 18%; font-size: clamp(22px, 3.5vw, 46px); transform: rotate(-8deg); }
+    .bg-deco.four { right: 10%; bottom: 24%; font-size: clamp(20px, 3.2vw, 42px); transform: rotate(14deg); }
+
+    .shop-deco-label {
+      margin-top: 8px;
+      font-size: 13px;
+      opacity: .85;
+    }
+
+    .shop-fab {
+      position: fixed;
+      right: calc(18px + env(safe-area-inset-right));
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fff, #ffd9eb);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      z-index: 8;
+      box-shadow: 0 14px 28px rgba(0,0,0,.18);
+    }
+
+    .float-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .float-text {
+      position: absolute;
+      font-weight: 900;
+      white-space: nowrap;
+      text-shadow: 0 2px 8px rgba(0,0,0,.12);
+      animation: rise 1.35s ease-out forwards;
+    }
+
+    @keyframes rise {
+      0% { opacity: 0; transform: translateY(18px) scale(.88); }
+      15% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-40px) scale(1.06); }
+    }
+
+    .toast-area {
+      position: fixed;
+      top: calc(var(--safe-top) + 70px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 560px);
+      display: grid;
+      gap: 10px;
+      z-index: 25;
+      pointer-events: none;
+      justify-items: center;
+    }
+
+    .toast {
+      max-width: 100%;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.96);
+      box-shadow: var(--shadow);
+      font-weight: 900;
+      text-align: center;
+      animation: toastInOut 2.2s ease forwards;
+      word-break: keep-all;
+    }
+
+    @keyframes toastInOut {
+      0% { opacity: 0; transform: translateY(-8px) scale(.96); }
+      12% { opacity: 1; transform: translateY(0) scale(1); }
+      80% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-10px) scale(.98); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 42, 60, .4);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 30;
+    }
+
+    .modal {
+      width: min(94vw, 560px);
+      max-height: min(86svh, 820px);
+      overflow: auto;
+      border-radius: 28px;
+      padding: 22px;
+    }
+
+    .shop-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .shop-item {
+      border: 1px solid #ffd5e7;
+      background: #fff7fb;
+      border-radius: 22px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .shop-item strong { display: block; margin-bottom: 4px; }
+    .shop-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; }
+
+    .message-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #ffc2de;
+    }
+
+    .sms-preview {
+      margin-top: 10px;
+      border: 1px solid #f0d97d;
+      background: #fff8cf;
+      border-radius: 18px;
+      padding: 12px 14px;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .footnote {
+      margin-top: 10px;
+      font-size: 13px;
+      opacity: .8;
+      line-height: 1.45;
+    }
+
+    .extra-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #ffc2de;
+    }
+
+    @media (max-width: 720px) {
+      .app { gap: 14px; }
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+      .coins {
+        justify-self: end;
+      }
+      .controls {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+        margin: 0 auto;
+      }
+      .photo-shell {
+        width: min(84vw, 360px);
+      }
+      .shop-item {
+        grid-template-columns: 1fr;
+      }
+      .shop-actions { justify-content: start; }
+    }
+
+    @media (max-height: 740px) {
+      .photo-shell {
+        width: min(64vw, 300px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-deco one">💖</div>
+  <div class="bg-deco two">✨</div>
+  <div class="bg-deco three">🎀</div>
+  <div class="bg-deco four">🫧</div>
+  <div id="intro" class="screen">
+    <div class="panel">
+      <h1>나윤이 키우기</h1>
+      <p>닉네임을 입력하고 들어와줘 ✨</p>
+      <div class="entry">
+        <input id="nicknameInput" maxlength="20" placeholder="닉네임 입력" />
+        <button id="startBtn" class="primary">입장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="app" class="app hidden">
+    <div class="topbar">
+      <div class="identity glass">
+        <div class="nickname-line">
+          <span id="nicknameLabel" class="nickname"></span>
+          <span id="titleLabel" class="title-tag"></span>
+        </div>
+      </div>
+      <div class="coins glass">🪙 코인 <span id="coinCount">0</span></div>
+    </div>
+
+    <section class="stage">
+      <div class="photo-shell glass">
+        <img id="mainPhoto" class="photo" src="nayoon.png" alt="나윤이 사진" />
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="feedBtn" class="feed">밥주기</button>
+      <button id="disciplineBtn" class="discipline">훈육하기</button>
+    </section>
+    <div id="messageNumberBanner" class="number-banner"></div>
+  </main>
+
+  <div id="floatLayer" class="float-layer"></div>
+  <div id="toastArea" class="toast-area"></div>
+  <button id="shopFab" class="shop-fab hidden" aria-label="상점 열기">🛍️</button>
+
+  <div id="shopModal" class="modal-backdrop hidden">
+    <div class="modal glass">
+      <h2>칭호 상점</h2>
+      <p>가장 비싼 칭호가 자동 적용돼 ✨</p>
+      <div id="shopGrid" class="shop-grid"></div>
+      <div class="shop-item">
+        <div>
+          <strong>배경 꾸미기 세트</strong>
+          <div>기본 적용 완료</div>
+          <div class="shop-deco-label">상점 느낌에 맞춰 반짝이 배경 장식을 추가했어.</div>
+        </div>
+        <div class="shop-actions">
+          <button class="secondary" disabled style="opacity:.8;">적용중</button>
+        </div>
+      </div>
+
+      <div class="message-box">
+        <h3>메시지 보내기</h3>
+        <p>3000원으로 메시지 기능을 해금할 수 있어.</p>
+        <div class="shop-item">
+          <div>
+            <strong>나윤이한테 메시지 보내기</strong>
+            <div>가격: 3000코인</div>
+          </div>
+          <div class="shop-actions">
+            <button id="unlockMessageBtn" class="primary">구매</button>
+          </div>
+        </div>
+
+        <div id="messageArea" class="hidden">
+          <div class="sms-preview">
+            보낼 메시지 기본값: <strong>나윤아 공부해라</strong><br>
+            연락처는 직접 입력해서 문자 앱으로 넘길 수 있게 바꿔뒀어
+          </div>
+          <div style="margin-top:10px; display:grid; gap:10px;">
+            <input id="messagePhoneInput" inputmode="numeric" placeholder="전화번호는 하단에 표시됨" />
+            <input id="messageTextInput" maxlength="60" value="나윤아 공부해라" />
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button id="openSmsBtn" class="primary">문자 앱 열기</button>
+              <button id="copyMessageBtn" class="secondary">문구 복사</button>
+            </div>
+          </div>
+          <div class="footnote">자동 발송은 넣지 않았고, 사용자가 확인한 뒤 문자 앱에서 직접 보내는 방식으로만 바꿔뒀어.</div>
+        </div>
+      </div>
+
+      <div class="extra-box">
+        <h3>추가 기능</h3>
+        <p>디자인은 그대로 두고, 어울리는 소소한 기능만 더 넣었어.</p>
+        <div class="shop-grid">
+          <div class="shop-item">
+            <div>
+              <strong>오늘의 출석</strong>
+              <div>하루 한 번 20코인 받기</div>
+            </div>
+            <div class="shop-actions">
+              <button id="dailyRewardBtn" class="primary">받기</button>
+            </div>
+          </div>
+          <div class="shop-item">
+            <div>
+              <strong>행운 뽑기</strong>
+              <div>15코인으로 도전 · 성공하면 50코인</div>
+            </div>
+            <div class="shop-actions">
+              <button id="luckyDrawBtn" class="secondary">뽑기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+        <button id="closeShopBtn" class="secondary">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      nickname: '',
+      coins: 0,
+      scale: 1,
+      ownedTitles: [],
+      activeTitle: '',
+      messageUnlocked: false,
+      lastDailyClaim: '',
+    };
+
+    const titles = [
+      { name: '나윤이 친구', price: 100 },
+      { name: '나윤이 연인', price: 500 },
+      { name: '나윤이 이모', price: 1000 },
+      { name: '나윤이 엄마', price: 2500 },
+    ];
+
+    const intro = document.getElementById('intro');
+    const app = document.getElementById('app');
+    const nicknameInput = document.getElementById('nicknameInput');
+    const startBtn = document.getElementById('startBtn');
+    const nicknameLabel = document.getElementById('nicknameLabel');
+    const titleLabel = document.getElementById('titleLabel');
+    const coinCount = document.getElementById('coinCount');
+    const mainPhoto = document.getElementById('mainPhoto');
+    const feedBtn = document.getElementById('feedBtn');    const disciplineBtn = document.getElementById('disciplineBtn');
+    const messageNumberBanner = document.getElementById('messageNumberBanner');
+    const floatLayer = document.getElementById('floatLayer');
+    const toastArea = document.getElementById('toastArea');
+    const shopFab = document.getElementById('shopFab');
+    const shopModal = document.getElementById('shopModal');
+    const shopGrid = document.getElementById('shopGrid');
+    const closeShopBtn = document.getElementById('closeShopBtn');
+    const unlockMessageBtn = document.getElementById('unlockMessageBtn');
+    const messageArea = document.getElementById('messageArea');
+    const messagePhoneInput = document.getElementById('messagePhoneInput');
+    const messageTextInput = document.getElementById('messageTextInput');
+    const openSmsBtn = document.getElementById('openSmsBtn');
+    const copyMessageBtn = document.getElementById('copyMessageBtn');
+    const dailyRewardBtn = document.getElementById('dailyRewardBtn');
+    const luckyDrawBtn = document.getElementById('luckyDrawBtn');
+
+    function updateHeader() {
+      nicknameLabel.textContent = state.nickname;
+      titleLabel.textContent = state.activeTitle ? `· ${state.activeTitle}` : '';
+      coinCount.textContent = state.coins;
+      if (state.messageUnlocked) {
+        messageNumberBanner.textContent = '010 8306 3386';
+        messageNumberBanner.classList.add('visible');
+      } else {
+        messageNumberBanner.textContent = '';
+        messageNumberBanner.classList.remove('visible');
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem('nayoonSiteState', JSON.stringify({
+        nickname: state.nickname,
+        coins: state.coins,
+        scale: state.scale,
+        ownedTitles: state.ownedTitles,
+        activeTitle: state.activeTitle,
+        messageUnlocked: state.messageUnlocked,
+        lastDailyClaim: state.lastDailyClaim,
+        ownedThemes: state.ownedThemes,
+        activeTheme: state.activeTheme,
+      }));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('nayoonSiteState');
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        state.nickname = saved.nickname || '';
+        state.coins = Number(saved.coins || 0);
+        state.scale = Number(saved.scale || 1);
+        state.ownedTitles = Array.isArray(saved.ownedTitles) ? saved.ownedTitles : [];
+        state.activeTitle = saved.activeTitle || '';
+        state.messageUnlocked = !!saved.messageUnlocked;
+        state.lastDailyClaim = saved.lastDailyClaim || '';
+        state.ownedThemes = Array.isArray(saved.ownedThemes) && saved.ownedThemes.length ? saved.ownedThemes : ['하트 반짝'];
+        state.activeTheme = saved.activeTheme || '하트 반짝';
+      } catch (e) {}
+    }
+
+    function todayKey() {
+      const d = new Date();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function showToast(text, color = '#634b59') {
+      const node = document.createElement('div');
+      node.className = 'toast';
+      node.style.color = color;
+      node.textContent = text;
+      toastArea.appendChild(node);
+      setTimeout(() => node.remove(), 2200);
+    }
+
+    function randomFloatPosition() {
+      const margin = 24;
+      const x = Math.random() * Math.max(40, window.innerWidth - 160 - margin * 2) + margin;
+      const y = Math.random() * Math.max(40, window.innerHeight - 160 - margin * 2) + margin;
+      return { x, y };
+    }
+
+    function showFloat(text, color) {
+      const pos = randomFloatPosition();
+      const node = document.createElement('div');
+      node.className = 'float-text';
+      node.style.left = pos.x + 'px';
+      node.style.top = pos.y + 'px';
+      node.style.color = color;
+      node.style.fontSize = (20 + Math.random() * 10) + 'px';
+      node.textContent = text;
+      floatLayer.appendChild(node);
+      setTimeout(() => node.remove(), 1350);
+    }
+
+    function tryCoinReward() {
+      if (Math.random() < 0.4) {
+        state.coins += 10;
+        updateHeader();
+        showFloat('코인 +10', '#f0bf45');
+        showToast('코인이 들어왔어! 🪙 +10', '#af7a00');
+      }
+    }
+
+    function applyScale() {
+      mainPhoto.style.transform = `scale(${state.scale})`;
+      saveState();
+    }
+
+    function recalcTitle() {
+      const owned = titles.filter(t => state.ownedTitles.includes(t.name)).sort((a, b) => b.price - a.price);
+      state.activeTitle = owned[0]?.name || '';
+      updateHeader();
+    }
+
+    function purchaseTitle(item) {
+      if (state.coins < item.price) {
+        showToast('돈이 없어요!', '#d43c3c');
+        return;
+      }
+      if (state.ownedTitles.includes(item.name)) {
+        showToast('이미 구매한 칭호야!', '#7c6170');
+        return;
+      }
+      state.coins -= item.price;
+      state.ownedTitles.push(item.name);
+      recalcTitle();
+      updateHeader();
+      renderShop();
+      showToast('구매를 성공했어! ✨', '#b78300');
+    }
+
+    function buyTheme(theme) {
+      if (state.ownedThemes.includes(theme.name)) {
+        state.activeTheme = theme.name;
+        applyTheme();
+        saveState();
+        renderShop();
+        showToast('배경 꾸미기를 적용했어! ✨', '#b78300');
+        return;
+      }
+      if (state.coins < theme.price) {
+        showToast('돈이 없어요!', '#d43c3c');
+        return;
+      }
+      state.coins -= theme.price;
+      state.ownedThemes.push(theme.name);
+      state.activeTheme = theme.name;
+      applyTheme();
+      updateHeader();
+      saveState();
+      renderShop();
+      showToast('배경 꾸미기 구매 성공! ✨', '#b78300');
+    }
+
+    function renderShop() {
+      shopGrid.innerHTML = '';
+
+      titles.forEach((item) => {
+        const owned = state.ownedTitles.includes(item.name);
+        const wrap = document.createElement('div');
+        wrap.className = 'shop-item';
+        wrap.innerHTML = `
+          <div>
+            <strong>${item.name}</strong>
+            <div>가격: ${item.price}코인</div>
+          </div>
+          <div class="shop-actions"></div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = owned ? 'secondary' : 'primary';
+        btn.textContent = owned ? '보유중' : '구매';
+        btn.disabled = owned;
+        btn.addEventListener('click', () => purchaseTitle(item));
+        wrap.querySelector('.shop-actions').appendChild(btn);
+        shopGrid.appendChild(wrap);
+      });
+
+      const resetCard = document.createElement('div');
+      resetCard.className = 'shop-item';
+      resetCard.innerHTML = `
+        <div>
+          <strong>사진 크기 초기화</strong>
+          <div>가격: 30코인</div>
+        </div>
+        <div class="shop-actions">
+          <button class="primary" id="resetScaleBtn">구매</button>
+        </div>
+      `;
+      shopGrid.appendChild(resetCard);
+      resetCard.querySelector('#resetScaleBtn').addEventListener('click', () => {
+        if (state.coins < 30) {
+          showToast('돈이 없어요!', '#d43c3c');
+          return;
+        }
+        state.coins -= 30;
+        state.scale = 1;
+        applyScale();
+        updateHeader();
+        showToast('사진 크기를 초기화했어!', '#4b6ad1');
+      });
+
+      backgroundThemes.forEach((theme) => {
+        const owned = state.ownedThemes.includes(theme.name);
+        const active = state.activeTheme === theme.name;
+        const wrap = document.createElement('div');
+        wrap.className = 'shop-item shop-deco-card';
+        wrap.innerHTML = `
+          <div>
+            <strong>배경 꾸미기 · ${theme.name}</strong>
+            <div>가격: ${theme.price}코인</div>
+            <div class="shop-deco-label">여러 화면 크기에서도 가볍게 보이도록 만든 장식 배경이야.</div>
+            <div class="theme-chip">${active ? '현재 적용중' : owned ? '보유중' : '미보유'}</div>
+          </div>
+          <div class="shop-actions"></div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = (owned || theme.price === 0) ? 'secondary' : 'primary';
+        btn.textContent = active ? '적용중' : owned ? '적용하기' : '구매';
+        btn.disabled = active;
+        btn.addEventListener('click', () => buyTheme(theme));
+        wrap.querySelector('.shop-actions').appendChild(btn);
+        shopGrid.appendChild(wrap);
+      });
+
+      if (state.messageUnlocked) {
+        messageArea.classList.remove('hidden');
+        unlockMessageBtn.textContent = '구매완료';
+        unlockMessageBtn.disabled = true;
+      } else {
+        messageArea.classList.add('hidden');
+        unlockMessageBtn.textContent = '구매';
+        unlockMessageBtn.disabled = false;
+      }
+
+      if (state.lastDailyClaim === todayKey()) {
+        dailyRewardBtn.textContent = '오늘 받음';
+        dailyRewardBtn.disabled = true;
+      } else {
+        dailyRewardBtn.textContent = '받기';
+        dailyRewardBtn.disabled = false;
+      }
+    }
+
+    function openApp() {
+      applyTheme();
+      updateHeader();
+      applyScale();
+      intro.classList.add('hidden');
+      app.classList.remove('hidden');
+      shopFab.classList.remove('hidden');
+      renderShop();
+    }
+
+    function enterApp() {
+      const name = nicknameInput.value.trim();
+      if (!name) {
+        showToast('닉네임을 입력해줘!', '#d43c3c');
+        nicknameInput.focus();
+        return;
+      }
+      state.nickname = name;
+      openApp();
+    }
+
+    loadState();
+    if (state.nickname) {
+      openApp();
+    }
+
+    startBtn.addEventListener('click', enterApp);
+    nicknameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') enterApp();
+    });
+
+    feedBtn.addEventListener('click', () => {
+      showFloat('체중+1', '#ff9f1a');
+      state.scale = Math.min(1.85, state.scale + 0.02);
+      applyScale();
+      tryCoinReward();
+    });
+
+    disciplineBtn.addEventListener('click', () => {
+      showFloat('때찌', '#ff4040');
+      tryCoinReward();
+    });
+
+    shopFab.addEventListener('click', () => {
+      renderShop();
+      shopModal.classList.remove('hidden');
+    });
+
+    closeShopBtn.addEventListener('click', () => {
+      shopModal.classList.add('hidden');
+    });
+
+    shopModal.addEventListener('click', (e) => {
+      if (e.target === shopModal) shopModal.classList.add('hidden');
+    });
+
+    unlockMessageBtn.addEventListener('click', () => {
+      if (state.messageUnlocked) return;
+      if (state.coins < 3000) {
+        showToast('돈이 없어요!', '#d43c3c');
+        return;
+      }
+      state.coins -= 3000;
+      state.messageUnlocked = true;
+      updateHeader();
+      renderShop();
+      showToast('메시지 기능 구매 성공!', '#b78300');
+    });
+
+    openSmsBtn.addEventListener('click', () => {
+      const phone = (messagePhoneInput.value || '').replace(/[^0-9+]/g, '');
+      const text = (messageTextInput.value || '나윤아 공부해라').trim();
+      if (!phone) {
+        showToast('연락처를 직접 입력해줘!', '#d43c3c');
+        messagePhoneInput.focus();
+        return;
+      }
+      const smsUrl = `sms:${phone}?body=${encodeURIComponent(text)}`;
+      window.location.href = smsUrl;
+      showToast('문자 앱으로 넘겼어. 직접 확인 후 보내줘!', '#4b6ad1');
+    });
+
+    copyMessageBtn.addEventListener('click', async () => {
+      const text = (messageTextInput.value || '나윤아 공부해라').trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('문구를 복사했어!', '#4b6ad1');
+      } catch (e) {
+        showToast('복사에 실패했어!', '#d43c3c');
+      }
+    });
+
+    dailyRewardBtn.addEventListener('click', () => {
+      if (state.lastDailyClaim === todayKey()) {
+        showToast('오늘 출석 보상은 이미 받았어!', '#7c6170');
+        return;
+      }
+      state.lastDailyClaim = todayKey();
+      state.coins += 20;
+      updateHeader();
+      renderShop();
+      showToast('오늘의 출석 완료! +20코인', '#b78300');
+      showFloat('출석 +20', '#f0bf45');
+    });
+
+    luckyDrawBtn.addEventListener('click', () => {
+      if (state.coins < 15) {
+        showToast('행운 뽑기 코인이 부족해!', '#d43c3c');
+        return;
+      }
+      state.coins -= 15;
+      if (Math.random() < 0.3) {
+        state.coins += 50;
+        showToast('행운 대성공! +50코인', '#b78300');
+        showFloat('대박 +50', '#f0bf45');
+      } else {
+        showToast('아쉽게도 꽝이야!', '#7c6170');
+        showFloat('꽝', '#ff69b4');
+      }
+      updateHeader();
+      renderShop();
+    });
+  </script>
+</body>
+</html>
